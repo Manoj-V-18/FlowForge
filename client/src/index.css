@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ff-bg-canvas: #f7f8fa;
+    --ff-bg-surface: #ffffff;
+    --ff-text-primary: #20242c;
+    --ff-text-secondary: #697386;
+    --ff-accent: #3157d5;
+    --ff-border: #e5e7eb;
+  }
+
+  * {
+    border-color: var(--ff-border);
+  }
+
+  html,
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--ff-bg-canvas);
+    color: var(--ff-text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

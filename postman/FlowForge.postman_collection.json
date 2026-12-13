@@ -1,0 +1,259 @@
+{
+  "info": {
+    "name": "FlowForge API",
+    "description": "Postman collection for FlowForge MERN Workflow Automation Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "workflowId", "value": "" },
+    { "key": "webhookToken", "value": "" },
+    { "key": "runId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Developer\",\n  \"email\": \"demo@flowforge.dev\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@flowforge.dev\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Get Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Workflows - Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.workflow) { pm.collectionVariables.set('workflowId', json.data.workflow.id); }",
+              "if (json.data && json.data.webhookToken) { pm.collectionVariables.set('webhookToken', json.data.webhookToken); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"High Value Lead Alert\",\n  \"description\": \"Creates a record and notification when score > 80\",\n  \"trigger\": { \"type\": \"webhook\", \"config\": {} },\n  \"condition\": {\n    \"enabled\": true,\n    \"field\": \"score\",\n    \"operator\": \"greaterThan\",\n    \"value\": 80\n  },\n  \"actions\": [\n    {\n      \"id\": \"act_1\",\n      \"type\": \"createRecord\",\n      \"name\": \"Save Lead\",\n      \"config\": { \"entity\": \"leads\", \"data\": { \"email\": \"{{trigger.email}}\" } }\n    },\n    {\n      \"id\": \"act_2\",\n      \"type\": \"notification\",\n      \"name\": \"Notify Team\",\n      \"config\": { \"title\": \"Qualified Lead\", \"message\": \"New lead {{trigger.email}}\" }\n    }\n  ],\n  \"isActive\": true\n}"
+        },
+        "url": "{{baseUrl}}/workflows"
+      }
+    },
+    {
+      "name": "Workflows - List (Filtered & Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workflows?page=1&limit=10&status=all"
+      }
+    },
+    {
+      "name": "Workflows - Get By ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workflows/{{workflowId}}"
+      }
+    },
+    {
+      "name": "Workflows - Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"High Value Lead Alert v2\",\n  \"description\": \"Updated workflow description\"\n}"
+        },
+        "url": "{{baseUrl}}/workflows/{{workflowId}}"
+      }
+    },
+    {
+      "name": "Workflows - Update Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isActive\": false\n}"
+        },
+        "url": "{{baseUrl}}/workflows/{{workflowId}}/status"
+      }
+    },
+    {
+      "name": "Workflows - Execute",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.run) { pm.collectionVariables.set('runId', json.data.run.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"triggerData\": {\n    \"email\": \"lead@acme.com\",\n    \"score\": 95\n  }\n}"
+        },
+        "url": "{{baseUrl}}/workflows/{{workflowId}}/execute"
+      }
+    },
+    {
+      "name": "Runs - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/runs?page=1&limit=15"
+      }
+    },
+    {
+      "name": "Runs - Get By ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/runs/{{runId}}"
+      }
+    },
+    {
+      "name": "Runs - Retry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/runs/{{runId}}/retry"
+      }
+    },
+    {
+      "name": "Workflows - Rotate Webhook Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.webhookToken) { pm.collectionVariables.set('webhookToken', json.data.webhookToken); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workflows/{{workflowId}}/webhook-token"
+      }
+    },
+    {
+      "name": "Webhooks - Trigger Workflow",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "x-webhook-token", "value": "{{webhookToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"lead@acme.com\",\n  \"score\": 95\n}"
+        },
+        "url": "{{baseUrl}}/webhooks/{{workflowId}}"
+      }
+    },
+    {
+      "name": "Dashboard - Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/dashboard/summary?days=7"
+      }
+    },
+    {
+      "name": "Workspace - Notifications",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workspace/notifications"
+      }
+    },
+    {
+      "name": "Workspace - Records",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workspace/records"
+      }
+    },
+    {
+      "name": "Workflows - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/workflows/{{workflowId}}"
+      }
+    }
+  ]
+}
