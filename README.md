@@ -45,15 +45,20 @@ FlowForge solves this by giving users a single workspace to visually compose tri
 
 ## 5. Screenshots
 
-> **Note:** Capture screenshots of your running local instance and save them in [`docs/screenshots/`](docs/screenshots/) using the filenames below before publishing your repository.
+### Overview Dashboard
+![Overview Dashboard](Overview.png)
 
-| Screen | Expected Path | Description |
-| :--- | :--- | :--- |
-| Overview Dashboard | `docs/screenshots/overview.png` | Metrics strip, 7d/14d performance chart, quick actions, and recent activity |
-| Workflows List | `docs/screenshots/workflows.png` | Searchable/filterable workflows table with status and actions menu |
-| Visual Workflow Builder | `docs/screenshots/builder.png` | `@xyflow/react` 3-pane editor (Nodes Library, Canvas, Configuration Panel) |
-| Test Workflow Modal | `docs/screenshots/test-run.png` | Live JSON payload execution and step-by-step pass/fail trace |
-| Execution Detail View | `docs/screenshots/execution-detail.png` | Trigger payload, condition result, and individual action inputs/outputs |
+### Workflows Management
+![Workflows List](Workflow.png)
+
+### Execution History
+![Execution History](Execution.png)
+
+### Visual Workflow Builder
+![Visual Workflow Builder](Builder.png)
+
+### Live Test Execution
+![Test Workflow Execution](Test-run.png)
 
 ---
 
@@ -269,8 +274,8 @@ Summary of route groups:
 
 ### Clone & Install
 ```bash
-git clone <your-repository-url>
-cd Frigga_Project
+git clone https://github.com/Manoj-V-18/FlowForge.git
+cd FlowForge
 
 # Install backend dependencies
 cd server
@@ -288,10 +293,10 @@ npm install
 Create `.env` files from the provided examples (never commit `.env` files to Git):
 
 ```powershell
-# Backend (d:\AI_Agent\Frigga_Project\server)
+# Backend (FlowForge/server)
 Copy-Item .env.example .env
 
-# Frontend (d:\AI_Agent\Frigga_Project\client)
+# Frontend (FlowForge/client)
 Copy-Item .env.example .env
 ```
 
